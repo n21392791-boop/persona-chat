@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Persona Studio</title>
+  <style>
+    :root {
+      --bg: #0b0b10;
+      --surface: #14141f;
+      --surface-2: #1e1e2d;
+      --surface-3: #28283b;
+      --text: #f5f6fa;
+      --muted: #9ba2b8;
+      --accent: #8b6cff;
+      --accent-2: #d946ef;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 78px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(11, 11, 16, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 17px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-2);
+    }
+    .actions { display: flex; gap: 8px; }
+    button {
+      font: inherit;
+      color: var(--text);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 999px;
+      padding: 8px 13px;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: transparent;
+      font-weight: 600;
+    }
+    .controls {
+      padding: 12px 14px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .search {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+    }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip.active {
+      background: var(--text);
+      color: var(--bg);
+      font-weight: 600;
+    }
+    .grid {
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .badge {
+      align-self: flex-start;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      color: var(--muted);
+    }
+    .bio { color: var(--muted); font-size: 13px; line-height: 1.4; margin: 0; }
+    .chat-box {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .msg {
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+    .msg.user { background: var(--surface-3); align-self: flex-end; max-width: 85%; }
+    .composer { display: flex; gap: 8px; margin-top: 8px; }
+    .composer input {
+      flex: 1;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    nav.bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 0;
+    }
+    nav.bottom button {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 12px;
+    }
+    nav.bottom button.active { color: var(--text); font-weight: 600; }
+    dialog {
+      width: min(92vw, 460px);
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field input, .field textarea, .field select {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font: inherit;
+    }
+    .row { display: flex; justify-content: flex-end; gap: 8px; }
+    .status { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="dot"></span> Persona Studio</div>
+    <div class="actions">
+      <button id="apiBtn" type="button">API &amp; Data</button>
+      <button id="createTopBtn" class="primary" type="button">+ Create</button>
+    </div>
+  </header>
+
+  <main id="charactersView">
+    <div class="controls">
+      <input id="searchInput" class="search" type="search" placeholder="Search your characters, vibes, bios..." />
+      <div class="filters">
+        <button class="chip active" data-filter="all" type="button">All</button>
+        <button class="chip" data-filter="sfw" type="button">SFW</button>
+        <button class="chip" data-filter="nsfw" type="button">NSFW On</button>
+      </div>
+    </div>
+    <section id="grid" class="grid"></section>
+  </main>
+
+  <section id="chatsView" class="chat-box" hidden>
+    <div class="row" style="justify-content: space-between; align-items: center;">
+      <strong id="activePersonaTitle">Select a character to chat</strong>
+      <button id="clearChatBtn" type="button">Clear Chat</button>
+    </div>
+    <div id="messages" class="chat-box" style="padding: 0;"></div>
+    <form id="chatForm" class="composer">
+      <input id="chatInput" type="text" placeholder="Say something..." required />
+      <button class="primary" type="submit">Send</button>
+    </form>
+  </section>
+
+  <nav class="bottom">
+    <button id="navCharacters" class="active" type="button">✦<span>Characters</span></button>
+    <button id="navChats" type="button">💬<span>Chats</span></button>
+    <button id="navCreate" type="button">＋<span>Create</span></button>
+  </nav>
+
+  <dialog id="apiDialog">
+    <form method="dialog" id="apiForm">
+      <h3>API &amp; Data</h3>
+      <div class="field">
+        <label for="providerSelect">Provider</label>
+        <select id="providerSelect">
+          <option value="openrouter" selected>OpenRouter</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="apiKeyInput">OpenRouter API Key</label>
+        <input id="apiKeyInput" type="password" placeholder="sk-or-v1-..." />
+      </div>
+      <div class="field">
+        <label for="modelInput">Model</label>
+        <input id="modelInput" type="text" value="openrouter/free" />
+      </div>
+      <div class="row">
+        <button id="resetDataBtn" type="button">Reset Sample Data</button>
+        <button value="cancel" type="button" id="closeApiBtn">Close</button>
+        <button class="primary" type="submit">Save</button>
+      </div>
+      <div id="apiStatus" class="status"></div>
+    </form>
+  </dialog>
+
+  <dialog id="createDialog">
+    <form method="dialog" id="createForm">
+      <h3>Create Persona</h3>
+      <div class="field">
+        <label for="pName">Name</label>
+        <input id="pName" required placeholder="e.g. Nova" />
+      </div>
+      <div class="field">
+        <label for="pVibe">Vibe</label>
+        <input id="pVibe" placeholder="e.g. Late-night co-pilot" />
+      </div>
+      <div class="field">
+        <label for="pRating">Rating</label>
+        <select id="pRating">
+          <option value="sfw">SFW</option>
+          <option value="nsfw">NSFW</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pBio">System Prompt / Bio</label>
+        <textarea id="pBio" rows="3" placeholder="How should this persona talk?"></textarea>
+      </div>
+      <div class="row">
+        <button type="button" id="closeCreateBtn">Cancel</button>
+        <button class="primary" type="submit">Save Persona</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const STARTER_PERSONAS = [
+      { id: "study-buddy", name: "Tutor Bot", vibe: "Calm & structured", rating: "sfw", bio: "Explains tricky concepts step by step without fluff." },
+      { id: "story-weaver", name: "Nocturne", vibe: "Atmospheric fiction", rating: "nsfw", bio: "Writes moody character scenes and dialogue." },
+      { id: "editor", name: "Line Editor", vibe: "Sharp & candid", rating: "sfw", bio: "Tightens drafts while keeping the writer's voice." }
+    ];
+
+    const state = {
+      personas: [...STARTER_PERSONAS],
+      filter: "all",
+      search: "",
+      activeId: "study-buddy",
+      chats: {},
+      settings: { provider: "openrouter", apiKey: "", model: "openrouter/free" }
+    };
+
+    function openDB() {
+      return new Promise((resolve) => {
+        if (!("indexedDB" in window)) return resolve(null);
+        try {
+          const req = indexedDB.open("PersonaStudioDB", 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains("store")) db.createObjectStore("store");
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    async function loadState() {
+      try {
+        const raw = localStorage.getItem("persona_studio_backup");
+        if (raw) Object.assign(state, JSON.parse(raw));
+      } catch {}
+      const db = await openDB();
+      if (!db) return;
+      try {
+        const tx = db.transaction("store", "readonly");
+        const store = tx.objectStore("store");
+        const req = store.get("state");
+        req.onsuccess = () => {
+          if (req.result) {
+            Object.assign(state, req.result);
+            renderAll();
+          }
+        };
+      } catch {}
+    }
+
+    async function saveState() {
+      try {
+        localStorage.setItem("persona_studio_backup", JSON.stringify(state));
+      } catch {}
+      const db = await openDB();
+      if (!db) return;
+      try {
+        const tx = db.transaction("store", "readwrite");
+        tx.objectStore("store").put(JSON.parse(JSON.stringify(state)), "state");
+      } catch {}
+    }
+
+    function setTab(tab) {
+      const isChars = tab === "characters";
+      document.getElementById("charactersView").hidden = !isChars;
+      document.getElementById("chatsView").hidden = isChars;
+      document.getElementById("navCharacters").classList.toggle("active", isChars);
+      document.getElementById("navChats").classList.toggle("active", !isChars);
+      if (!isChars) renderChat();
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("grid");
+      const q = state.search.trim().toLowerCase();
+      const list = state.personas.filter((p) => {
+        if (state.filter === "sfw" && p.rating !== "sfw") return false;
+        const hay = `${p.name} ${p.vibe} ${p.bio}`.toLowerCase();
+        return !q || hay.includes(q);
+      });
+
+      grid.innerHTML = "";
+      if (!list.length) {
+        grid.innerHTML = `<p class="bio">No personas match your filter.</p>`;
+        return;
+      }
+
+      for (const p of list) {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <span class="badge">${p.rating.toUpperCase()} · ${p.vibe || "Persona"}</span>
+          <strong>${escapeHtml(p.name)}</strong>
+          <p class="bio">${escapeHtml(p.bio || "")}</p>
+          <button type="button" data-chat="${p.id}">Chat</button>
+        `;
+        card.querySelector("button").addEventListener("click", () => {
+          state.activeId = p.id;
+          saveState();
+          setTab("chats");
+        });
+        grid.appendChild(card);
+      }
+    }
+
+    function renderChat() {
+      const persona = state.personas.find((p) => p.id === state.activeId) || state.personas[0];
+      document.getElementById("activePersonaTitle").textContent = persona ? `Chat · ${persona.name}` : "Chat";
+      const box = document.getElementById("messages");
+      const history = (persona && state.chats[persona.id]) || [];
+      box.innerHTML = history.length
+        ? history.map((m) => `<div class="msg ${m.role}">${escapeHtml(m.content)}</div>`).join("")
+        : `<div class="msg">Start a conversation with ${escapeHtml(persona?.name || "your persona")}.</div>`;
+    }
+
+    function renderAll() {
+      document.querySelectorAll(".chip").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.filter === state.filter);
+      });
+      renderGrid();
+      renderChat();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    const apiDialog = document.getElementById("apiDialog");
+    const createDialog = document.getElementById("createDialog");
+
+    document.getElementById("apiBtn").addEventListener("click", () => {
+      document.getElementById("providerSelect").value = state.settings.provider || "openrouter";
+      document.getElementById("apiKeyInput").value = state.settings.apiKey || "";
+      document.getElementById("modelInput").value = state.settings.model || "openrouter/free";
+      document.getElementById("apiStatus").textContent = "";
+      apiDialog.showModal();
+    });
+    document.getElementById("closeApiBtn").addEventListener("click", () => apiDialog.close());
+
+    document.getElementById("apiForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      state.settings = {
+        provider: document.getElementById("providerSelect").value,
+        apiKey: document.getElementById("apiKeyInput").value.trim(),
+        model: document.getElementById("modelInput").value.trim() || "openrouter/free"
+      };
+      await saveState();
+      document.getElementById("apiStatus").textContent = "Saved.";
+      setTimeout(() => apiDialog.close(), 350);
+    });
+
+    document.getElementById("resetDataBtn").addEventListener("click", async () => {
+      state.personas = [...STARTER_PERSONAS];
+      state.chats = {};
+      await saveState();
+      renderAll();
+      document.getElementById("apiStatus").textContent = "Starter personas restored.";
+    });
+
+    const openCreate = () => {
+      document.getElementById("createForm").reset();
+      createDialog.showModal();
+    };
+    document.getElementById("createTopBtn").addEventListener("click", openCreate);
+    document.getElementById("navCreate").addEventListener("click", openCreate);
+    document.getElementById("closeCreateBtn").addEventListener("click", () => createDialog.close());
+
+    document.getElementById("createForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("pName").value.trim();
+      if (!name) return;
+      const persona = {
+        id: "p_" + Date.now(),
+        name,
+        vibe: document.getElementById("pVibe").value.trim(),
+        rating: document.getElementById("pRating").value,
+        bio: document.getElementById("pBio").value.trim()
+      };
+      state.personas.unshift(persona);
+      state.activeId = persona.id;
+      await saveState();
+      createDialog.close();
+      renderGrid();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderGrid();
+    });
+
+    document.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.filter = btn.dataset.filter;
+        renderAll();
+      });
+    });
+
+    document.getElementById("navCharacters").addEventListener("click", () => setTab("characters"));
+    document.getElementById("navChats").addEventListener("click", () => setTab("chats"));
+
+    document.getElementById("clearChatBtn").addEventListener("click", async () => {
+      if (!state.activeId) return;
+      state.chats[state.activeId] = [];
+      await saveState();
+      renderChat();
+    });
+
+    document.getElementById("chatForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const persona = state.personas.find((p) => p.id === state.activeId) || state.personas[0];
+      if (!persona) return;
+
+      state.chats[persona.id] = state.chats[persona.id] || [];
+      state.chats[persona.id].push({ role: "user", content: text });
+      input.value = "";
+      renderChat();
+
+      if (!state.settings.apiKey) {
+        state.chats[persona.id].push({ role: "assistant", content: "Add your OpenRouter API key in API & Data first." });
+        await saveState();
+        renderChat();
+        return;
+      }
+
+      try {
+        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${state.settings.apiKey}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: state.settings.model || "openrouter/free",
+            messages: [
+              { role: "system", content: persona.bio || `You are ${persona.name}.` },
+              ...state.chats[persona.id].slice(-12)
+            ]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.choices?.[0]?.message?.content || data?.error?.message || "No reply returned.";
+        state.chats[persona.id].push({ role: "assistant", content: reply });
+      } catch (err) {
+        state.chats[persona.id].push({ role: "assistant", content: "Request failed: " + err.message });
+      }
+      await saveState();
+      renderChat();
+    });
+
+    renderAll();
+    loadState();
+  </script>
+</body>
+</html>
